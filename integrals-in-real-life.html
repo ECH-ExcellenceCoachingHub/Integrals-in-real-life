@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrals in real life</title>
+<meta name="claude:search" content="An interactive explainer that shows how integrals solve real problems: Riemann sums filling a water tank, differentials in a ball factory, area between curves on a farm, volumes of revolution for a clay pot, distance from a moto-taxi speed graph, and the arc length of a cable. Students drag sliders and graphs, see the integral and its answer in real units, and answer a quick check question. It has a scrolling explore mode and a one-scene-per-screen present mode, styled with terracotta and black zig-zag patterns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15100e);--ink:light-dark(#17120f,#f3ece4);--mute:light-dark(#5f544c,#b8aca1);
+--terra:light-dark(#b5402a,#e0694e);--green:light-dark(#1f6b45,#4cb07c);--sun:light-dark(#e3a200,#f5c13d);
+--sky:light-dark(#22688f,#6fb3d9);--panel:light-dark(#f7f2ed,#211a17);--line:light-dark(#e3d9d0,#3a302b);
+--hero:light-dark(#b5402a,#6e2617);--onhero:#fff8f2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Outfit,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(28px,4vw,44px)}h3{font-size:20px}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.math{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.15em}
+sub,sup{font-size:.7em}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.on,button.solid{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--terra);margin:0}
+input[type=number],select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-weight:600;font-size:15px}
+label output{float:right;font-weight:800;color:var(--terra)}
+
+/* top bar */
+#top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px max(5vw,16px)}
+#top b{font-size:18px}
+.modes{display:flex;gap:6px}
+.modes button{min-height:40px;padding:0 14px}
+
+/* hero */
+#hero{background:var(--hero);color:var(--onhero)}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+#hero p{font-size:19px;opacity:.95}
+#hero button{border-color:var(--onhero);color:var(--onhero)}
+#hero button.solid{background:var(--onhero);color:#7a2a1b}
+#hero svg{width:100%;height:auto;display:block;border-radius:18px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.zig{height:22px;background-color:var(--ink);
+background-image:linear-gradient(135deg,var(--terra) 25%,transparent 25%),linear-gradient(225deg,var(--terra) 25%,transparent 25%),linear-gradient(315deg,var(--terra) 25%,transparent 25%),linear-gradient(45deg,var(--terra) 25%,transparent 25%);
+background-position:-11px 0,-11px 0,0 0,0 0;background-size:22px 22px}
+
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--panel)}
+
+/* idea */
+#idea .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.step{background:var(--panel);border-radius:18px;padding:20px}
+.step b{display:block;font-size:22px;margin-bottom:6px}
+.step svg{width:100%;height:90px;display:block;margin-bottom:10px}
+
+/* scenes */
+.scene{border-top:1px solid var(--line)}
+.scene:nth-of-type(even){background:var(--panel)}
+.tag{font-weight:600;color:var(--terra);margin-bottom:6px}
+.lab{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}
+.viz{display:flex;flex-direction:column;gap:12px}
+canvas{width:100%;display:block;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.c16{aspect-ratio:16/10}.c4{aspect-ratio:4/1}.csq{aspect-ratio:1/1}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;padding:0 10px}
+.big{background:var(--ink);color:var(--bg);border-radius:18px;padding:18px 20px}
+.big small{display:block;opacity:.8;font-size:14px}
+.big strong{display:block;font-size:clamp(30px,4vw,42px);line-height:1.1;color:var(--sun)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.facts div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.facts b{display:block;font-size:20px}
+.formula{border-left:4px solid var(--sun);padding:10px 14px;background:var(--bg);border-radius:0 12px 12px 0}
+.formula .math{font-size:1.3em}
+.manual{font-size:15px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tankbox{display:flex;gap:14px;align-items:stretch}
+.tankbox canvas{flex:1}
+.tank{width:70px;border:3px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;position:relative;background:var(--bg);overflow:hidden}
+#tankFill{position:absolute;left:0;right:0;bottom:0;background:var(--sky);transition:height .25s}
+#tankMark{position:absolute;left:0;right:0;border-top:2px dashed var(--ink)}
+.tank span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-weight:800;font-size:13px;color:#fff}
+
+.quiz{margin-top:22px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.quiz h3{margin-bottom:10px}
+.quiz .opts{display:flex;flex-direction:column;gap:8px}
+.quiz .opts button{border-radius:12px;text-align:left;padding:10px 14px;border-color:var(--line);font-weight:400}
+.quiz .opts button.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,transparent)}
+.quiz .opts button.wrong{border-color:var(--terra);background:color-mix(in srgb,var(--terra) 15%,transparent)}
+.quiz .why{margin-top:10px;font-weight:600}
+
+.predict{background:var(--sun);color:#17120f;border-radius:18px;padding:16px 18px}
+.predict h3{margin-bottom:4px}.predict p{margin:0 0 10px}
+.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prow input{flex:1 1 120px;width:auto;border-color:#17120f;background:#fffaf0;color:#17120f}
+.prow .unit{font-weight:600}
+.predict button{border-color:#17120f;color:#17120f}
+.predict button.solid{background:#17120f;color:#fff8f2}
+.predict .skip{border:0;background:none;text-decoration:underline;min-height:40px;padding:0;font-weight:400}
+.predict .pr{margin:0;font-weight:600}
+.predict.done .prow,.predict.done .skip{display:none}
+.scene:not(.shown) .big{position:relative}
+.scene:not(.shown) .big>*,.scene:not(.shown) .facts,.scene:not(.shown) .formula{filter:blur(9px);user-select:none}
+.scene:not(.shown) .big::after{content:"Make your prediction to reveal";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--sun);text-align:center;padding:8px}
+.scene:not(.shown) .tank span,.scene:not(.shown) .goal{display:none}
+.goal{border:2px dashed var(--terra);border-radius:18px;padding:14px 16px;background:var(--bg)}
+.goal h3{margin-bottom:4px}.goal p{margin:0 0 8px}
+.goal .st{font-weight:600;margin:0;color:var(--terra)}
+.goal.done{border-style:solid;border-color:var(--green)}
+.goal.done .st{color:var(--green)}
+#mistakes .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:var(--panel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card .print{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:1.05em}
+.card .print small{display:block;font-family:Outfit,"Segoe UI",sans-serif;color:var(--mute);font-size:13px;margin-bottom:4px}
+.card .seg button.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 22%,transparent)}
+.card .seg button.wrong{border-color:var(--terra);background:color-mix(in srgb,var(--terra) 18%,transparent)}
+.card .ans{margin:0}
+.card .ans b{display:block;margin-bottom:4px}
+.chk{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--sky)}
+.bar.bad i{background:var(--terra)}
+.bar span:last-child{text-align:right;font-weight:600}
+#score{font-weight:800;font-size:20px;margin-top:14px}
+#recap .rows{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#recap .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:12px 16px;background:var(--panel);border-radius:12px}
+footer{font-size:14px;color:var(--mute)}
+
+/* present mode */
+#pbar{display:none}
+body.present .slide{display:none}
+body.present .slide.on{display:block;min-height:calc(100vh - 130px)}
+body.present nav.scroll,body.present .quiz,body.present footer,body.present .zig{display:none}
+body.present{font-size:18px}
+body.present #pbar{display:flex;position:sticky;bottom:0;z-index:20;justify-content:center;align-items:center;gap:14px;padding:10px;background:var(--bg);border-top:1px solid var(--line)}
+#pcount{font-weight:800;min-width:70px;text-align:center}
+
+@media(max-width:860px){
+#hero .wrap,.lab{grid-template-columns:minmax(0,1fr)}
+#idea .steps,#mistakes .cards{grid-template-columns:minmax(0,1fr)}
+#recap .row{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){.pair{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}#top b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <b>Integrals in real life</b>
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="mExplore" class="on" type="button">Explore</button>
+    <button id="mPresent" type="button">Present</button>
+  </div>
+  <a href="LEARNING INTEGRALS (Br Paulin) (1).pdf" target="_blank" rel="noopener" class="btn solid">View manual (PDF)</a>
+</header>
+
+<section id="hero" class="band slide">
+  <div class="wrap">
+    <div>
+      <h1>Integrals in real life</h1>
+      <p>Six places in Rwanda where adding up thin slices answers a real question: water in a tank, a farmer's land, a potter's vase, a moto-taxi trip and a cable between hills.</p>
+      <p>Senior Six, Unit 4: Integration. In every scene you guess first, let the integral check your guess, then use it to make a real decision.</p>
+      <div class="cta">
+        <button class="solid" id="goExplore" type="button">Start exploring</button>
+        <button id="goPresent" type="button">Present to the class</button>
+      </div>
+    </div>
+    <svg id="heroArt" viewBox="0 0 600 380" role="img" aria-label="Rwandan hills with integral rectangles filling the area under a hill">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b25a"/><stop offset="1" stop-color="#f7d9a8"/></linearGradient>
+      </defs>
+      <rect width="600" height="380" fill="url(#sky)"/>
+      <circle cx="470" cy="92" r="46" fill="#ffe7a3"/>
+      <path d="M0 210 C90 150 170 170 250 200 S420 150 600 190 V380 H0Z" fill="#7aa77f"/>
+      <path d="M0 250 C120 205 210 230 300 250 S470 210 600 240 V380 H0Z" fill="#3f8a5b"/>
+      <g id="heroBars"></g>
+      <path id="heroCurve" fill="none" stroke="#fff8f2" stroke-width="4"/>
+      <path d="M0 345 H600" stroke="#17120f" stroke-width="3"/>
+      <text x="40" y="70" font-family="Cambria Math,Times New Roman,serif" font-size="44" fill="#17120f">∫ f(x) dx</text>
+      <text x="40" y="104" font-family="Outfit,Segoe UI,sans-serif" font-size="18" fill="#17120f">= the sum of very thin slices</text>
+    </svg>
+  </div>
+</section>
+<div class="zig"></div>
+
+<nav class="scroll" aria-label="Scenarios">
+  <a href="#idea">Big idea</a><a href="#tank">Water tank</a><a href="#ball">Ball factory</a><a href="#farm">Farm plot</a><a href="#pot">Potter's vase</a><a href="#moto">Moto-taxi</a><a href="#cable">Cable</a><a href="#mistakes">Spot the mistake</a><a href="#recap">Summary</a>
+</nav>
+
+<section id="idea" class="band slide">
+  <div class="wrap">
+    <h2>Every integral is three moves</h2>
+    <p>Whether you measure water, land, clay, distance or cable, you do the same three things. Watch for them in every scene below.</p>
+    <div class="steps">
+      <div class="step"><svg viewBox="0 0 200 90"><path d="M10 80 C60 20 120 20 190 50 V80Z" fill="var(--terra)" opacity=".85"/></svg><b>Slice it</b>Cut the shape into thin strips that you know how to measure: rectangles, disks, rings or tiny straight pieces.</div>
+      <div class="step"><svg viewBox="0 0 200 90" id="ideaBars"></svg><b>Add the slices</b>Add up all the strips. This is a Riemann sum, an approximation of the true value.</div>
+      <div class="step"><svg viewBox="0 0 200 90" id="ideaThin"></svg><b>Make slices thin</b>Let the strips get thinner and thinner. The sum settles on one exact number: the integral.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 1 TANK -->
+<section id="tank" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Riemann sums · manual pages 2 to 10</p>
+    <h2>How much water did the pump deliver?</h2>
+    <p>A pump fills a school's water tank for one hour. It speeds up as it warms, so its flow rate is <span class="math">f(t) = e<sup>t</sup></span> thousand litres per hour. A changing rate means we can't just multiply rate × time, so we slice the hour into short pieces.</p>
+    <div class="lab">
+      <div class="viz">
+        <div class="tankbox">
+          <canvas id="cTank" class="c16" aria-label="Flow rate graph with rectangles"></canvas>
+          <div class="tank" aria-label="Water tank"><div id="tankFill"></div><div id="tankMark"></div><span id="tankL"></span></div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="predict" data-p="tank">
+          <h3>Guess first</h3>
+          <p>How many litres does the pump deliver in one hour?</p>
+          <div class="prow"><input type="number" id="p1" value="0" min="0" step="100"><span class="unit">litres</span><button type="button" id="b1">Check</button></div>
+          <button type="button" class="skip" id="s1">Skip</button>
+          <p class="pr"></p>
+        </div>
+        <label for="n1">Number of rectangles <output id="n1o">4</output></label>
+        <input type="range" id="n1" min="1" max="100" value="4">
+        <div class="seg" role="group" aria-label="Rectangle height">
+          <button type="button" data-m="left" class="on">Left</button><button type="button" data-m="mid">Middle</button><button type="button" data-m="right">Right</button>
+        </div>
+        <button type="button" id="play1">Play: make slices thinner</button>
+        <div class="big"><small>Water delivered (sum of rectangles)</small><strong id="r1">1,512 L</strong><span id="r1b"></span></div>
+        <div class="formula"><span class="math">∫<sub>0</sub><sup>1</sup> e<sup>t</sup> dt = e − 1 ≈ 1.7183</span><br>thousand litres, the exact answer the sum approaches.</div>
+        <p class="manual">With 4 rectangles you get the manual's numbers: left sum 1.5124, right sum 1.9420.</p>
+        <div class="goal" data-g="tank">
+          <h3>Challenge</h3>
+          <p>Size the school's tank within 5% of what the pump really delivers (1,718 L). Too small and it overflows; too big wastes money and space.</p>
+          <p class="st">Goal: 1,632–1,804 L</p>
+          <p class="res" id="g1res"></p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" data-q="0"></div>
+  </div>
+</section>
+
+<!-- 2 BALL -->
+<section id="ball" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Differentials · manual Example 3</p>
+    <h2>A small measuring error, how big a volume error?</h2>
+    <p>A factory makes spherical water tanks. The radius is measured as 45 cm, but the tape can be off by up to 0.01 cm. The differential <span class="math">dV = V′(r) dr</span> estimates how much the volume can be wrong, without computing the volume twice.</p>
+    <div class="lab">
+      <div class="viz"><canvas id="cBall" class="c16" aria-label="Sphere with thin error shell"></canvas></div>
+      <div class="ctrl">
+        <div class="predict" data-p="ball">
+          <h3>Guess first</h3>
+          <p>How big can the volume error be (cm³) if the radius is 45 cm and the tape is off by 0.01 cm?</p>
+          <div class="prow"><input type="number" id="p2" value="0" min="0" step="10"><span class="unit">cm³</span><button type="button" id="b2">Check</button></div>
+          <button type="button" class="skip" id="s2">Skip</button>
+          <p class="pr"></p>
+        </div>
+        <label for="r2">Measured radius r (cm) <output id="r2o">45</output></label>
+        <input type="range" id="r2" min="5" max="80" step="1" value="45">
+        <label for="d2">Possible error dr (cm) <output id="d2o">0.01</output></label>
+        <input type="range" id="d2" min="0.001" max="0.2" step="0.001" value="0.01">
+        <div class="big"><small>Maximum volume error, dV = 4πr² dr</small><strong id="o2">254.47 cm³</strong><span id="o2b"></span></div>
+        <div class="facts">
+          <div>Volume <b id="v2"></b></div>
+          <div>True error <b id="t2"></b></div>
+        </div>
+        <div class="formula"><span class="math">V = <sup>4</sup>⁄<sub>3</sub>πr³ ⇒ dV = 4πr² dr</span></div>
+        <div class="goal" data-g="ball">
+          <h3>Challenge</h3>
+          <p>The factory scraps any tank whose volume could be off by more than 300 cm³. With a measuring error of 0.01 cm, what's the widest tank you can still make?</p>
+          <p class="st">Goal: volume error ≤ 300 cm³</p>
+          <p class="res" id="g2res"></p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" data-q="1"></div>
+  </div>
+</section>
+
+<!-- 3 FARM -->
+<section id="farm" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Area between curves · manual Examples 141, 143, 145</p>
+    <h2>How big is the farmer's plot?</h2>
+    <p>A plot of land lies between two boundaries, such as a road and a river. Each thin vertical strip has height (top curve − bottom curve). Add all the strips and you get the area, then the cost of seed or fertiliser.</p>
+    <div class="lab">
+      <div class="viz"><canvas id="cFarm" class="c16" aria-label="Region between two curves"></canvas></div>
+      <div class="ctrl">
+        <div class="predict" data-p="farm">
+          <h3>Guess first</h3>
+          <p>How big is the current plot, in m²?</p>
+          <div class="prow"><input type="number" id="p3" value="0" min="0" step="100"><span class="unit">m²</span><button type="button" id="b3">Check</button></div>
+          <button type="button" class="skip" id="s3">Skip</button>
+          <p class="pr"></p>
+        </div>
+        <label for="p3">Choose a plot</label>
+        <select id="p3"></select>
+        <label for="s3">Move one strip <output id="s3o"></output></label>
+        <input type="range" id="s3" min="0" max="1000" value="400">
+        <label for="c3">Price per m² (RWF, sample value)</label>
+        <input type="number" id="c3" value="150" min="0" step="1">
+        <div class="big"><small>Area of the plot</small><strong id="o3"></strong><span id="o3b"></span></div>
+        <div class="formula" id="f3"></div>
+        <p class="manual">Scale: 1 unit on the graph = 10 m, so 1 square unit = 100 m².</p>
+        <div class="goal" data-g="farm">
+          <h3>Challenge</h3>
+          <p>You have budget for seed over 2,000 m² (300,000 RWF at 150 RWF/m²). Pick a plot you can afford to seed.</p>
+          <p class="st">Goal: plot area ≤ 2,000 m²</p>
+          <p class="res" id="g3res"></p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" data-q="2"></div>
+  </div>
+</section>
+
+<!-- 4 POT -->
+<section id="pot" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Volume of revolution · manual Examples 160 to 176</p>
+    <h2>How much water will the potter's vase hold?</h2>
+    <p>A potter shapes clay on a turning wheel: the side curve spins round the centre line to make a solid. Slice the pot into thin disks of area <span class="math">πr²</span> to get its capacity. The clay itself is a ring (washer): outer area minus inner area.</p>
+    <div class="lab">
+      <div class="viz">
+        <div class="pair">
+          <canvas id="cProf" class="csq" aria-label="Flat profile of the vase"></canvas>
+          <canvas id="cPot" class="csq" aria-label="Spinning 3D vase"></canvas>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="predict" data-p="pot">
+          <h3>Guess first</h3>
+          <p>How many litres will this pot hold?</p>
+          <div class="prow"><input type="number" id="p4" value="0" min="0" step="1"><span class="unit">litres</span><button type="button" id="b4">Check</button></div>
+          <button type="button" class="skip" id="s4">Skip</button>
+          <p class="pr"></p>
+        </div>
+        <div class="pair">
+          <div><label for="k0">Base <output id="k0o"></output></label><input type="range" id="k0" min="3" max="18" value="8"></div>
+          <div><label for="k1">Belly <output id="k1o"></output></label><input type="range" id="k1" min="3" max="18" value="14"></div>
+          <div><label for="k2">Neck <output id="k2o"></output></label><input type="range" id="k2" min="2" max="18" value="5"></div>
+          <div><label for="k3">Lip <output id="k3o"></output></label><input type="range" id="k3" min="2" max="18" value="8"></div>
+        </div>
+        <label for="w4">Wall thickness (cm) <output id="w4o"></output></label>
+        <input type="range" id="w4" min="0.5" max="2.5" step="0.1" value="1">
+        <label for="h4">Move the disk up the pot (cm) <output id="h4o"></output></label>
+        <input type="range" id="h4" min="0" max="30" step="0.5" value="12">
+        <button type="button" id="spin">Pause spinning</button>
+        <div class="big"><small>Capacity (disk method)</small><strong id="o4"></strong><span id="o4b"></span></div>
+        <div class="facts"><div>Clay used (washer method)<b id="clay4"></b></div><div>Pot weight, about<b id="kg4"></b></div></div>
+        <div class="formula"><span class="math">V = π ∫<sub>0</sub><sup>30</sup> [r(h)]² dh</span>&nbsp; disks<br><span class="math">V<sub>clay</sub> = π ∫ (R² − r²) dh</span>&nbsp; washers</div>
+        <p class="manual">Height 30 cm, radii in cm. Fired clay is taken as about 2 g per cm³.</p>
+        <div class="goal" data-g="pot">
+          <h3>Challenge</h3>
+          <p>Design a pot that holds exactly 5 litres using the least clay. Get the capacity into 4.9–5.1 L, then drive the clay use down.</p>
+          <p class="st">Goal: capacity 4.9–5.1 L · clay as low as possible (best ≈ 591 cm³)</p>
+          <p class="res" id="g4res"></p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" data-q="3"></div>
+  </div>
+</section>
+
+<!-- 5 MOTO -->
+<section id="moto" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Distance, velocity and acceleration · manual Examples 177 to 179</p>
+    <h2>How far did the moto-taxi go?</h2>
+    <p>A moto-taxi crosses Kigali in 10 minutes. Its speedometer changes all the time. The area under the speed–time graph is the distance, and the slope of the graph is the acceleration. Drag the dots to design your own trip.</p>
+    <div class="lab">
+      <div class="viz">
+        <canvas id="cMoto" class="c16" style="touch-action:none" aria-label="Speed time graph with draggable points"></canvas>
+        <canvas id="cRoad" class="c4" aria-label="Road with the moto-taxi"></canvas>
+      </div>
+      <div class="ctrl">
+        <div class="predict" data-p="moto">
+          <h3>Guess first</h3>
+          <p>How far (km) does the moto-taxi go in the whole 10-minute trip?</p>
+          <div class="prow"><input type="number" id="p5" value="0" min="0" step="1"><span class="unit">km</span><button type="button" id="b5">Check</button></div>
+          <button type="button" class="skip" id="s5">Skip</button>
+          <p class="pr"></p>
+        </div>
+        <label for="t5">Time (minutes) <output id="t5o"></output></label>
+        <input type="range" id="t5" min="0" max="10" step="0.05" value="10">
+        <div class="seg"><button type="button" id="play5">Play the trip</button><button type="button" id="reset5">Reset</button></div>
+        <div class="big"><small>Distance so far, area under the graph</small><strong id="o5"></strong><span id="o5b"></span></div>
+        <div class="facts"><div>Speed now<b id="v5"></b></div><div>Acceleration now<b id="a5"></b></div></div>
+        <div class="formula"><span class="math">d = ∫<sub>0</sub><sup>T</sup> v(t) dt</span> &nbsp;and&nbsp; <span class="math">a = dv/dt</span></div>
+        <p class="manual">Speeds in km/h, time in minutes, so distance (km) = area ÷ 60.</p>
+        <div class="goal" data-g="moto">
+          <h3>Challenge</h3>
+          <p>Design a 10-minute trip that covers exactly 4 km (delivery target). Drag the speed points until you hit it.</p>
+          <p class="st">Goal: distance 3.9–4.1 km</p>
+          <p class="res" id="g5res"></p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" data-q="4"></div>
+  </div>
+</section>
+
+<!-- 6 CABLE -->
+<section id="cable" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Arc length · manual Examples 180 to 182</p>
+    <h2>How much cable to hang between two hills?</h2>
+    <p>An electricity cable or zip-line hangs between two poles on neighbouring hills. It sags, so it is longer than the straight distance. Cut the curve into tiny straight pieces, add their lengths, and let them shrink: that's the arc length integral.</p>
+    <div class="lab">
+      <div class="viz"><canvas id="cCable" class="c16" aria-label="Cable sagging between two hills"></canvas></div>
+      <div class="ctrl">
+        <div class="predict" data-p="cable">
+          <h3>Guess first</h3>
+          <p>How long (m) is the cable between the hills?</p>
+          <div class="prow"><input type="number" id="p6" value="0" min="0" step="10"><span class="unit">m</span><button type="button" id="b6">Check</button></div>
+          <button type="button" class="skip" id="s6">Skip</button>
+          <p class="pr"></p>
+        </div>
+        <label for="D6">Distance between poles (m) <output id="D6o"></output></label>
+        <input type="range" id="D6" min="50" max="400" step="10" value="200">
+        <label for="s6">Sag in the middle (m) <output id="s6o"></output></label>
+        <input type="range" id="s6" min="0" max="80" step="1" value="30">
+        <label for="n6">Straight pieces <output id="n6o"></output></label>
+        <input type="range" id="n6" min="1" max="40" value="3">
+        <label for="c6">Cable price per metre (RWF, sample value)</label>
+        <input type="number" id="c6" value="3000" min="0" step="100">
+        <div class="big"><small>Cable length, exact integral</small><strong id="o6"></strong><span id="o6b"></span></div>
+        <div class="facts"><div>Sum of straight pieces<b id="p6"></b></div><div>Extra beyond straight line<b id="e6"></b></div></div>
+        <div class="formula"><span class="math">L = ∫<sub>0</sub><sup>D</sup> √(1 + (dy/dx)²) dx</span><br>cable shape: <span class="math">y = −4s·x(D − x)/D²</span></div>
+        <div class="goal" data-g="cable">
+          <h3>Challenge</h3>
+          <p>Find the sag that keeps the cable under 250 m (poles 200 m apart). At 68 m of sag it's already 250.76 m — too long.</p>
+          <p class="st">Goal: cable length ≤ 250 m (sag ≤ 67 m)</p>
+          <p class="res" id="g6res"></p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" data-q="5"></div>
+  </div>
+</section>
+
+<section id="mistakes" class="band scene slide">
+  <div class="wrap">
+    <p class="tag">Checking the printed maths</p>
+    <h2>Spot the mistake</h2>
+    <p>The manual isn't always right. Two printed answers below contain errors. Can you find them? The integral on this page is computed live, so you can check the printed maths yourself — something a jury would notice.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="print"><small>Manual p. 59 — Water tank</small>"Because eᵗ is increasing, each left-height rectangle sticks above the curve, so the left sum is an overestimate. With 4 rectangles the left sum is 1.9420 thousand litres."</div>
+        <div class="seg" role="group" aria-label="Right or wrong?"><button type="button">Right</button><button type="button">Wrong</button></div>
+        <p class="ans"></p>
+      </div>
+      <div class="card">
+        <div class="print"><small>Manual Example 169 — Pot</small>"Spin y = 4x⁴ − x⁶ for 0 ≤ x ≤ 2 about the x-axis. Volume = 250π/35 ≈ 22.44."</div>
+        <div class="seg" role="group" aria-label="Right or wrong?"><button type="button">Right</button><button type="button">Wrong</button></div>
+        <p class="ans"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recap" class="band slide">
+  <div class="wrap">
+    <h2>Same idea, six jobs</h2>
+    <p>Every scene sliced something thin, added the slices and let them shrink. Only the slice changed.</p>
+    <div class="rows" id="recapRows"></div>
+  </div>
+</section>
+<div class="zig"></div>
+<footer class="band"><div class="wrap">Built from the S6 manual "Unit 4: Learning Integrals". Prices and the clay density are sample values for practice. Every answer on this page is computed live from the integral.</div></footer>
+
+<div id="pbar"><button type="button" id="prev">Previous</button><span id="pcount"></span><button type="button" id="next" class="solid">Next</button><button type="button" id="exitP">Exit</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const C={};
+function refresh(){for(const k of ['ink','mute','terra','green','sun','sky','line','bg','panel']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+refresh();
+function rgb(c){const m=(c.match(/[\d.]+/g)||[0,0,0]).map(Number);return m[0]<=1&&m[1]<=1&&m[2]<=1&&/color\(/.test(c)?m.slice(0,3).map(v=>v*255):m.slice(0,3)}
+function al(c,a){const m=rgb(c);return `rgba(${m[0]},${m[1]},${m[2]},${a})`}
+function sh(c,f){const m=rgb(c).map(v=>Math.max(0,Math.min(255,Math.round(v*f))));return `rgb(${m[0]},${m[1]},${m[2]})`}
+const nf=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function simp(f,a,b,n=600){if(n%2)n++;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3}
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return{c,w:r.width,h:r.height}}
+function ticks(a,b,k=5){const raw=(b-a)/k,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);const o=[];for(let t=Math.ceil(a/st-1e-9)*st;t<=b+1e-9;t+=st)o.push(+t.toFixed(10));return o}
+function axes(c,w,h,o){
+  const p={l:46,r:14,t:16,b:38};
+  const X=x=>p.l+(x-o.x0)/(o.x1-o.x0)*(w-p.l-p.r);
+  const Y=y=>h-p.b-(y-o.y0)/(o.y1-o.y0)*(h-p.t-p.b);
+  c.clearRect(0,0,w,h);c.lineWidth=1;c.font='13px Outfit, Segoe UI, sans-serif';
+  const xt=o.xt||ticks(o.x0,o.x1,w<420?4:6),yt=o.yt||ticks(o.y0,o.y1,5);
+  for(const t of xt){c.strokeStyle=C.line;c.beginPath();c.moveTo(X(t),p.t);c.lineTo(X(t),h-p.b);c.stroke();c.fillStyle=C.mute;c.textAlign='center';c.fillText(o.xf?o.xf(t):String(+t.toFixed(2)),X(t),h-p.b+17)}
+  for(const t of yt){c.strokeStyle=C.line;c.beginPath();c.moveTo(p.l,Y(t));c.lineTo(w-p.r,Y(t));c.stroke();c.fillStyle=C.mute;c.textAlign='right';c.fillText(String(+t.toFixed(2)),p.l-6,Y(t)+4)}
+  c.strokeStyle=C.ink;c.lineWidth=1.5;
+  if(o.y0<=0&&o.y1>=0){c.beginPath();c.moveTo(p.l,Y(0));c.lineTo(w-p.r,Y(0));c.stroke()}
+  if(o.x0<=0&&o.x1>=0){c.beginPath();c.moveTo(X(0),p.t);c.lineTo(X(0),h-p.b);c.stroke()}
+  c.fillStyle=C.ink;c.textAlign='right';if(o.xl)c.fillText(o.xl,w-p.r,h-p.b-6);
+  c.textAlign='left';if(o.yl)c.fillText(o.yl,p.l+6,p.t+12);
+  return{X,Y,p};
+}
+function curve(c,f,a,b,X,Y,col,lw=2.5){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let i=0;i<=300;i++){const x=a+(b-a)*i/300;i?c.lineTo(X(x),Y(f(x))):c.moveTo(X(x),Y(f(x)))}c.stroke()}
+function label(c,t,x,y,col,align='left'){c.font='600 14px Outfit, Segoe UI, sans-serif';c.textAlign=align;const w=c.measureText(t).width;const bx=align==='left'?x:align==='right'?x-w:x-w/2;c.fillStyle=al(C.bg,.88);c.fillRect(bx-4,y-14,w+8,20);c.fillStyle=col;c.fillText(t,x,y)}
+const draws=[];
+function watch(cv,fn){draws.push(fn);const ro=new ResizeObserver(()=>fn());ro.observe(cv)}
+function redrawAll(){refresh();draws.forEach(f=>f());drawHero()}
+const mo=new MutationObserver(redrawAll);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+
+/* hero art */
+function drawHero(){
+  const f=x=>270-90*Math.exp(-(((x-300)/150)**2))-30*Math.sin(x/70);
+  let d='',bars='';for(let i=0;i<=120;i++){const x=i*5;d+=(i?'L':'M')+x+' '+f(x).toFixed(1)}
+  for(let i=0;i<20;i++){const x=60+i*24,y=f(x+12);bars+=`<rect x="${x}" y="${y.toFixed(1)}" width="22" height="${(345-y).toFixed(1)}" fill="#b5402a" opacity="${(0.55+0.02*i).toFixed(2)}" stroke="#17120f" stroke-width="1.5"/>`}
+  $('#heroCurve').setAttribute('d',d);$('#heroBars').innerHTML=bars;
+}
+drawHero();
+{let a='',b='';for(let i=0;i<5;i++){const x=10+i*36,h=20+50*Math.sin((i+.5)/5*2.6);a+=`<rect x="${x}" y="${80-h}" width="34" height="${h}" fill="var(--terra)" stroke="var(--ink)"/>`}
+ for(let i=0;i<30;i++){const x=10+i*6,h=20+50*Math.sin((i+.5)/30*2.6);b+=`<rect x="${x}" y="${80-h}" width="6" height="${h}" fill="var(--terra)"/>`}
+ $('#ideaBars').innerHTML=a;$('#ideaThin').innerHTML=b}
+
+/* ===== 1 tank ===== */
+const s1={n:4,m:'left'};const E1=Math.E-1;
+function sum1(){let s=0;for(let i=0;i<s1.n;i++){const x=i/s1.n+(s1.m==='left'?0:s1.m==='right'?1/s1.n:.5/s1.n);s+=Math.exp(x)/s1.n}return s}
+function draw1(){
+  const{c,w,h}=fit($('#cTank'));const{X,Y}=axes(c,w,h,{x0:0,x1:1,y0:0,y1:3,xl:'time (h)',yl:'flow (thousand L/h)'});
+  for(let i=0;i<s1.n;i++){const a=i/s1.n,x=a+(s1.m==='left'?0:s1.m==='right'?1/s1.n:.5/s1.n),y=Math.exp(x);
+    c.fillStyle=al(C.terra,.55);c.fillRect(X(a),Y(y),X(a+1/s1.n)-X(a),Y(0)-Y(y));if(s1.n<=40){c.strokeStyle=C.ink;c.lineWidth=1;c.strokeRect(X(a),Y(y),X(a+1/s1.n)-X(a),Y(0)-Y(y))}}
+  curve(c,Math.exp,0,1,X,Y,C.ink,3);label(c,'f(t) = eᵗ',X(.62),Y(Math.exp(.62))-14,C.ink);
+  const s=sum1();$('#n1o').textContent=s1.n;$('#r1').textContent=nf(s*1000)+' L';
+  const err=s-E1;$('#r1b').textContent=`Sum ${s.toFixed(4)} vs exact ${E1.toFixed(4)} · error ${err>=0?'+':''}${err.toFixed(4)} (${(Math.abs(err)/E1*100).toFixed(2)}%)`;
+  $('#tankFill').style.height=(s/2.8*100)+'%';$('#tankMark').style.bottom=(E1/2.8*100)+'%';$('#tankL').textContent=nf(s,2)+'k';
+}
+watch($('#cTank'),draw1);
+$('#n1').addEventListener('input',e=>{s1.n=+e.target.value;draw1()});
+document.querySelectorAll('#tank .seg button').forEach(b=>b.addEventListener('click',()=>{s1.m=b.dataset.m;document.querySelectorAll('#tank .seg button').forEach(x=>x.classList.toggle('on',x===b));draw1()}));
+let p1=null;
+$('#play1').addEventListener('click',()=>{if(p1){clearInterval(p1);p1=null;$('#play1').textContent='Play: make slices thinner';return}
+  s1.n=1;$('#play1').textContent='Stop';p1=setInterval(()=>{s1.n=Math.min(100,s1.n+(s1.n<10?1:s1.n<40?3:6));$('#n1').value=s1.n;draw1();if(s1.n>=100){clearInterval(p1);p1=null;$('#play1').textContent='Play: make slices thinner'}},reduce?60:260)});
+
+/* ===== 2 ball ===== */
+function draw2(){
+  const r=+$('#r2').value,dr=+$('#d2').value;
+  $('#r2o').textContent=r;$('#d2o').textContent=dr.toFixed(3);
+  const dV=4*Math.PI*r*r*dr,V=4/3*Math.PI*r**3,tV=4/3*Math.PI*((r+dr)**3-r**3);
+  $('#o2').textContent=nf(dV,2)+' cm³';$('#o2b').textContent=`That is ${(dV/V*100).toFixed(3)}% of the whole volume.`;
+  $('#v2').textContent=nf(V,2)+' cm³';$('#t2').textContent=nf(tV,2)+' cm³';
+  const{c,w,h}=fit($('#cBall'));c.clearRect(0,0,w,h);
+  const cx=w*.42,cy=h*.52,R=Math.min(w,h)*.36*(0.35+0.65*r/80),sh2=Math.max(4,Math.min(26,dr*130));
+  c.fillStyle=al(C.sun,.9);c.beginPath();c.arc(cx,cy,R+sh2,0,7);c.fill();
+  const g=c.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);g.addColorStop(0,sh(C.sky,1.5));g.addColorStop(1,sh(C.sky,.7));
+  c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+  c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+  c.setLineDash([6,5]);c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+R,cy);c.stroke();c.setLineDash([]);
+  label(c,`r = ${r} cm`,cx+R*.5,cy-8,C.ink,'center');
+  const lx=Math.min(w-10,cx+R+sh2+16);
+  label(c,'thin shell = dV',lx,cy-R*.6,C.ink,lx>w-140?'right':'left');
+  label(c,`thickness dr = ${dr.toFixed(3)} cm (drawn larger)`,w/2,h-12,C.mute,'center');
+}
+watch($('#cBall'),draw2);['#r2','#d2'].forEach(s=>$(s).addEventListener('input',draw2));
+
+/* ===== 3 farm ===== */
+const plots=[
+ {n:'Plot between a road and a river (Ex. 143)',f:x=>4*x+16,g:x=>2*x*x+10,a:-1,b:3,fl:'road: y = 4x + 16',gl:'river: y = 2x² + 10',
+  fm:'∫<sub>−1</sub><sup>3</sup> [(4x + 16) − (2x² + 10)] dx = <sup>64</sup>⁄<sub>3</sub>'},
+ {n:'Garden bed between √x and x² (Ex. 141)',f:Math.sqrt,g:x=>x*x,a:0,b:1,fl:'y = √x',gl:'y = x²',
+  fm:'∫<sub>0</sub><sup>1</sup> (√x − x²) dx = <sup>1</sup>⁄<sub>3</sub>'},
+ {n:'Between two crossing paths, sin x and cos x (Ex. 145)',f:Math.sin,g:Math.cos,a:0,b:Math.PI/2,fl:'y = sin x',gl:'y = cos x',
+  fm:'∫<sub>0</sub><sup>π/4</sup> (cos x − sin x) dx + ∫<sub>π/4</sub><sup>π/2</sup> (sin x − cos x) dx = 2√2 − 2'}];
+$('#p3').innerHTML=plots.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
+function draw3(){
+  const P=plots[+$('#p3').value],u=+$('#s3').value/1000,s=P.a+(P.b-P.a)*u;
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const x=P.a+(P.b-P.a)*i/200;for(const v of [P.f(x),P.g(x)]){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  lo=Math.min(lo,0);const pad=(hi-lo)*.12,padx=(P.b-P.a)*.08;
+  const{c,w,h}=fit($('#cFarm'));const{X,Y}=axes(c,w,h,{x0:P.a-padx,x1:P.b+padx,y0:lo,y1:hi+pad,xl:'x (×10 m)',yl:'y (×10 m)'});
+  c.fillStyle=al(C.green,.35);c.beginPath();
+  for(let i=0;i<=200;i++){const x=P.a+(P.b-P.a)*i/200;const y=Math.max(P.f(x),P.g(x));i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y))}
+  for(let i=200;i>=0;i--){const x=P.a+(P.b-P.a)*i/200;c.lineTo(X(x),Y(Math.min(P.f(x),P.g(x))))}c.closePath();c.fill();
+  c.strokeStyle=al(C.green,.5);c.lineWidth=1;for(let i=1;i<24;i++){const x=P.a+(P.b-P.a)*i/24;c.beginPath();c.moveTo(X(x),Y(P.f(x)));c.lineTo(X(x),Y(P.g(x)));c.stroke()}
+  curve(c,P.f,P.a-padx,P.b+padx,X,Y,C.terra,3);curve(c,P.g,P.a-padx,P.b+padx,X,Y,C.sky,3);
+  const dw=(P.b-P.a)/40,top=Math.max(P.f(s),P.g(s)),bot=Math.min(P.f(s),P.g(s));
+  c.fillStyle=C.sun;c.fillRect(X(s-dw/2),Y(top),X(s+dw/2)-X(s-dw/2),Y(bot)-Y(top));c.strokeStyle=C.ink;c.strokeRect(X(s-dw/2),Y(top),X(s+dw/2)-X(s-dw/2),Y(bot)-Y(top));
+  const xa=P.a+(P.b-P.a)*.15;label(c,P.fl,X(xa),Y(P.f(xa))-10,C.terra);
+  const xb=P.a+(P.b-P.a)*.8;label(c,P.gl,X(xb),Y(P.g(xb))+22,C.sky,'center');
+  $('#s3o').textContent=`x = ${s.toFixed(2)}, height ${(top-bot).toFixed(2)}`;
+  const A=simp(x=>Math.abs(P.f(x)-P.g(x)),P.a,P.b,2000),m2=A*100,price=Math.max(0,+$('#c3').value||0);
+  $('#o3').textContent=nf(m2)+' m²';$('#o3b').textContent=`${A.toFixed(4)} square units · cost ≈ ${nf(m2*price)} RWF`;
+  $('#f3').innerHTML=`<span class="math">${P.fm}</span>`;
+}
+watch($('#cFarm'),draw3);['#p3','#s3','#c3'].forEach(s=>$(s).addEventListener('input',draw3));
+
+/* ===== 4 pot ===== */
+const H=30;let rot=0,spinning=!reduce,raf=0;
+function rr(){return[0,1,2,3].map(i=>+$('#k'+i).value)}
+function rad(hh,rs){const hs=[0,.42*H,.78*H,H];let i=hh>=hs[2]?2:hh>=hs[1]?1:0;const u=Math.min(1,Math.max(0,(hh-hs[i])/(hs[i+1]-hs[i])));return rs[i]+(rs[i+1]-rs[i])*(1-Math.cos(Math.PI*u))/2}
+function calc4(){
+  const rs=rr(),wt=+$('#w4').value;
+  ['k0','k1','k2','k3'].forEach((k,i)=>$('#'+k+'o').textContent=rs[i]+' cm');$('#w4o').textContent=wt.toFixed(1);
+  const cap=Math.PI*simp(x=>Math.max(rad(x,rs)-wt,0)**2,wt,H,600)/1000;
+  const clay=Math.PI*simp(x=>rad(x,rs)**2-Math.max(rad(x,rs)-wt,0)**2,0,H,600)+Math.PI*rs[0]**2*wt;
+  $('#o4').textContent=nf(cap,2)+' litres';$('#o4b').textContent=`About ${nf(cap*1000)} cm³ of water, adding up thin disks of area π(r − wall)².`;
+  $('#clay4').textContent=nf(clay)+' cm³';$('#kg4').textContent=nf(clay*2/1000,2)+' kg';
+}
+function drawProf(){
+  const rs=rr(),wt=+$('#w4').value,h0=+$('#h4').value;$('#h4o').textContent=h0;
+  const{c,w,h}=fit($('#cProf'));const{X,Y}=axes(c,w,h,{x0:0,x1:H,y0:-19,y1:19,xl:'height (cm)',yl:'radius (cm)',yt:[-15,-10,-5,0,5,10,15]});
+  c.fillStyle=al(C.terra,.18);c.beginPath();for(let i=0;i<=120;i++){const x=H*i/120;i?c.lineTo(X(x),Y(rad(x,rs))):c.moveTo(X(x),Y(rad(x,rs)))}for(let i=120;i>=0;i--){const x=H*i/120;c.lineTo(X(x),Y(-rad(x,rs)))}c.fill();
+  c.fillStyle=al(C.terra,.55);c.beginPath();c.moveTo(X(0),Y(0));for(let i=0;i<=120;i++){const x=H*i/120;c.lineTo(X(x),Y(rad(x,rs)))}c.lineTo(X(H),Y(0));c.fill();
+  curve(c,x=>rad(x,rs),0,H,X,Y,C.ink,3);curve(c,x=>-rad(x,rs),0,H,X,Y,al(C.ink,.4),2);
+  c.setLineDash([5,4]);curve(c,x=>Math.max(rad(x,rs)-wt,0),0,H,X,Y,C.sky,2);c.setLineDash([]);
+  const r0=rad(h0,rs);c.strokeStyle=C.sun;c.lineWidth=6;c.beginPath();c.moveTo(X(h0),Y(r0));c.lineTo(X(h0),Y(-r0));c.stroke();
+  label(c,'profile spins round the axis',X(1),Y(-16),C.mute);
+}
+function drawPot(){
+  const rs=rr(),wt=+$('#w4').value,h0=+$('#h4').value;
+  const{c,w,h}=fit($('#cPot'));c.clearRect(0,0,w,h);
+  const e=.24,maxR=Math.max(...rs,6),k=Math.min(h*.74/H,w*.44/maxR),cx=w/2,yb=h*.9,Yh=x=>yb-x*k;
+  c.fillStyle=al(C.ink,.12);c.beginPath();c.ellipse(cx+8,yb+4,rs[0]*k*1.25,rs[0]*k*e*1.2,0,0,7);c.fill();
+  const g=c.createLinearGradient(cx-maxR*k,0,cx+maxR*k,0);g.addColorStop(0,sh(C.terra,.55));g.addColorStop(.32,sh(C.terra,1.25));g.addColorStop(.7,C.terra);g.addColorStop(1,sh(C.terra,.5));
+  c.fillStyle=g;c.beginPath();
+  for(let i=0;i<=100;i++){const x=H*i/100;c.lineTo(cx-rad(x,rs)*k,Yh(x))}
+  for(let i=100;i>=0;i--){const x=H*i/100;c.lineTo(cx+rad(x,rs)*k,Yh(x))}c.closePath();c.fill();
+  c.beginPath();c.ellipse(cx,Yh(0),rs[0]*k,rs[0]*k*e,0,0,Math.PI);c.fill();
+  // decoration: Imigongo-like zig-zag band and meridians
+  c.lineWidth=1.4;
+  for(let j=0;j<16;j++){const ph=rot+j*Math.PI/8;if(Math.cos(ph)<=0.02)continue;c.strokeStyle=al(C.ink,.12+.25*Math.cos(ph));c.beginPath();
+    for(let i=0;i<=60;i++){const x=H*i/60,r=rad(x,rs);const px=cx+r*k*Math.sin(ph),py=Yh(x)+r*k*e*Math.cos(ph);i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+  for(const band of [.55*H,.62*H]){const r=rad(band,rs);c.strokeStyle=C.ink;c.lineWidth=2.5;c.beginPath();c.ellipse(cx,Yh(band),r*k,r*k*e,0,0,Math.PI);c.stroke()}
+  {c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();const b1=.55*H,b2=.62*H;let first=true;
+   for(let j=0;j<=48;j++){const ph=rot+j*Math.PI/24;if(Math.cos(ph)<0){first=true;continue}const hh=j%2?b2:b1,r=rad(hh,rs);const px=cx+r*k*Math.sin(ph),py=Yh(hh)+r*k*e*Math.cos(ph);first?c.moveTo(px,py):c.lineTo(px,py);first=false}c.stroke()}
+  const L=rs[3];c.fillStyle=sh(C.terra,.35);c.beginPath();c.ellipse(cx,Yh(H),L*k,L*k*e,0,0,7);c.fill();
+  c.fillStyle=sh(C.terra,.2);c.beginPath();c.ellipse(cx,Yh(H),Math.max(L-wt,.3)*k,Math.max(L-wt,.3)*k*e,0,0,7);c.fill();
+  c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.ellipse(cx,Yh(H),L*k,L*k*e,0,0,7);c.stroke();
+  const r0=rad(h0,rs);c.fillStyle=al(C.sun,.85);c.beginPath();c.ellipse(cx,Yh(h0),r0*k,r0*k*e,0,0,7);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();
+  label(c,`disk area = π·${r0.toFixed(1)}² = ${nf(Math.PI*r0*r0,1)} cm²`,w/2,Math.max(18,Yh(H)-r0*k*e-12),C.ink,'center');
+}
+function all4(){calc4();drawProf();drawPot()}
+watch($('#cProf'),drawProf);watch($('#cPot'),drawPot);
+['#k0','#k1','#k2','#k3','#w4','#h4'].forEach(s=>$(s).addEventListener('input',all4));
+function loop(){rot+=.012;drawPot();raf=spinning?requestAnimationFrame(loop):0}
+$('#spin').textContent=spinning?'Pause spinning':'Spin the pot';
+$('#spin').addEventListener('click',()=>{spinning=!spinning;$('#spin').textContent=spinning?'Pause spinning':'Spin the pot';if(spinning&&!raf)loop()});
+calc4();if(spinning)loop();
+
+/* ===== 5 moto ===== */
+const T5=[0,2,4,6,8,10],V0=[0,30,45,20,40,0];let V5=V0.slice();
+const v5=t=>{const i=Math.min(4,Math.floor(t/2));const u=(t-T5[i])/2;return V5[i]+(V5[i+1]-V5[i])*u};
+const dist=T=>simp(v5,0,T,Math.max(2,Math.ceil(T*40)))/60;
+let g5=null;
+function draw5(){
+  const T=+$('#t5').value;$('#t5o').textContent=T.toFixed(2);
+  const{c,w,h}=fit($('#cMoto'));const ax=axes(c,w,h,{x0:0,x1:10,y0:0,y1:62,xl:'time (min)',yl:'speed (km/h)',xt:[0,2,4,6,8,10]});g5=ax;const{X,Y}=ax;
+  c.fillStyle=al(C.sky,.15);c.beginPath();c.moveTo(X(0),Y(0));for(let i=0;i<=200;i++){const t=10*i/200;c.lineTo(X(t),Y(v5(t)))}c.lineTo(X(10),Y(0));c.fill();
+  c.fillStyle=al(C.sky,.55);c.beginPath();c.moveTo(X(0),Y(0));for(let i=0;i<=200;i++){const t=T*i/200;c.lineTo(X(t),Y(v5(t)))}c.lineTo(X(T),Y(0));c.fill();
+  curve(c,v5,0,10,X,Y,C.ink,3);
+  c.strokeStyle=C.terra;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(X(T),Y(0));c.lineTo(X(T),Y(62));c.stroke();c.setLineDash([]);
+  T5.forEach((t,i)=>{c.fillStyle=C.sun;c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(X(t),Y(V5[i]),9,0,7);c.fill();c.stroke()});
+  const d=dist(T),D=dist(10),v=v5(T),i=Math.min(4,Math.floor(T/2)),acc=((V5[i+1]-V5[i])/3.6)/120;
+  $('#o5').textContent=d.toFixed(2)+' km';$('#o5b').textContent=`Whole trip: ${D.toFixed(2)} km in 10 minutes, average ${nf(D*6,1)} km/h`;
+  $('#v5').textContent=nf(v,1)+' km/h';$('#a5').textContent=(acc>=0?'+':'')+acc.toFixed(3)+' m/s²';
+  label(c,'shaded area = distance',X(Math.max(.3,Math.min(T*.35,6))),Y(6),C.ink);
+  // road
+  const r=fit($('#cRoad')),rc=r.c,W=r.w,Hh=r.h;rc.clearRect(0,0,W,Hh);
+  rc.fillStyle=C.green;rc.fillRect(0,0,W,Hh);rc.fillStyle=sh(C.ink,1)||'#222';rc.fillStyle='#3a3431';rc.fillRect(0,Hh*.38,W,Hh*.44);
+  rc.strokeStyle='#f3ece4';rc.setLineDash([14,12]);rc.lineWidth=2;rc.beginPath();rc.moveTo(0,Hh*.6);rc.lineTo(W,Hh*.6);rc.stroke();rc.setLineDash([]);
+  const m=20,px=m+(D>0?d/D:0)*(W-2*m-40),py=Hh*.56;
+  rc.fillStyle='#17120f';rc.beginPath();rc.arc(px+6,py+10,7,0,7);rc.arc(px+34,py+10,7,0,7);rc.fill();
+  rc.fillStyle=C.terra;rc.beginPath();rc.moveTo(px+2,py+6);rc.lineTo(px+38,py+6);rc.lineTo(px+30,py-4);rc.lineTo(px+12,py-4);rc.closePath();rc.fill();
+  rc.fillStyle=C.sun;rc.beginPath();rc.arc(px+20,py-14,7,0,7);rc.fill();
+  rc.font='600 13px Outfit, Segoe UI, sans-serif';rc.fillStyle='#fff8f2';rc.textAlign='left';rc.fillText('Start',6,Hh*.3);rc.textAlign='right';rc.fillText(`${D.toFixed(2)} km`,W-6,Hh*.3);
+}
+watch($('#cMoto'),draw5);watch($('#cRoad'),draw5);
+$('#t5').addEventListener('input',draw5);
+let drag=-1;const cm=$('#cMoto');
+function tv(e){const r=cm.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y}}
+cm.addEventListener('pointerdown',e=>{if(!g5)return;const{x,y}=tv(e);let best=-1,bd=40;T5.forEach((t,i)=>{const d=Math.hypot(g5.X(t)-x,g5.Y(V5[i])-y);if(d<bd){bd=d;best=i}});if(best<0){T5.forEach((t,i)=>{const d=Math.abs(g5.X(t)-x);if(d<bd){bd=d;best=i}})}drag=best;if(drag>=0){cm.setPointerCapture(e.pointerId);move(e)}});
+function move(e){if(drag<0)return;const{y}=tv(e);const r=cm.getBoundingClientRect();const p=g5.p;const v=(r.height-p.b-y)/(r.height-p.t-p.b)*62;V5[drag]=Math.round(Math.max(0,Math.min(60,v)));draw5()}
+cm.addEventListener('pointermove',move);cm.addEventListener('pointerup',()=>drag=-1);cm.addEventListener('pointercancel',()=>drag=-1);
+$('#reset5').addEventListener('click',()=>{V5=V0.slice();draw5()});
+let p5=null;
+$('#play5').addEventListener('click',()=>{if(p5){clearInterval(p5);p5=null;$('#play5').textContent='Play the trip';return}
+  let t=0;$('#play5').textContent='Stop';p5=setInterval(()=>{t=Math.min(10,t+(reduce?1:.08));$('#t5').value=t;draw5();if(t>=10){clearInterval(p5);p5=null;$('#play5').textContent='Play the trip'}},reduce?200:40)});
+
+/* ===== 6 cable ===== */
+function draw6(){
+  const D=+$('#D6').value,s=+$('#s6').value,n=+$('#n6').value,price=Math.max(0,+$('#c6').value||0);
+  $('#D6o').textContent=D;$('#s6o').textContent=s;$('#n6o').textContent=n;
+  const y=x=>-4*s*x*(D-x)/(D*D),dy=x=>-4*s*(D-2*x)/(D*D);
+  const L=simp(x=>Math.sqrt(1+dy(x)**2),0,D,800);let P=0;for(let i=0;i<n;i++){const a=D*i/n,b=D*(i+1)/n;P+=Math.hypot(b-a,y(b)-y(a))}
+  $('#o6').textContent=nf(L,2)+' m';$('#o6b').textContent=`Cost ≈ ${nf(L*price)} RWF`;
+  $('#p6').textContent=nf(P,2)+' m';$('#e6').textContent='+'+nf(L-D,2)+' m ('+((L-D)/D*100).toFixed(1)+'%)';
+  const{c,w,h}=fit($('#cCable'));c.clearRect(0,0,w,h);
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,sh(C.sky,1.6));g.addColorStop(1,al(C.sky,.15));c.fillStyle=g;c.fillRect(0,0,w,h);
+  const m=w*.12,top=h*.22,sc=(w-2*m)/D,X=x=>m+x*sc,Y=v=>top-v*sc;
+  const hill=(x0,col,hy)=>{c.fillStyle=col;c.beginPath();c.moveTo(x0-w*.3,h);c.quadraticCurveTo(x0,hy-40,x0+w*.3,h);c.fill()};
+  hill(X(0),sh(C.green,.85),top+80);hill(X(D),sh(C.green,.85),top+80);
+  c.fillStyle=al(C.green,.6);c.beginPath();c.moveTo(0,h);c.quadraticCurveTo(w/2,h*.62,w,h);c.fill();
+  c.strokeStyle=C.ink;c.lineWidth=5;[0,D].forEach(x=>{c.beginPath();c.moveTo(X(x),top);c.lineTo(X(x),top+42);c.stroke()});
+  c.setLineDash([6,6]);c.lineWidth=1.5;c.strokeStyle=al(C.ink,.6);c.beginPath();c.moveTo(X(0),top);c.lineTo(X(D),top);c.stroke();c.setLineDash([]);
+  c.strokeStyle=C.ink;c.lineWidth=3;c.beginPath();for(let i=0;i<=200;i++){const x=D*i/200;i?c.lineTo(X(x),Y(y(x))):c.moveTo(X(x),Y(y(x)))}c.stroke();
+  c.strokeStyle=C.terra;c.lineWidth=2.5;c.beginPath();for(let i=0;i<=n;i++){const x=D*i/n;i?c.lineTo(X(x),Y(y(x))):c.moveTo(X(x),Y(y(x)))}c.stroke();
+  c.fillStyle=C.sun;for(let i=0;i<=n;i++){const x=D*i/n;c.beginPath();c.arc(X(x),Y(y(x)),4,0,7);c.fill()}
+  label(c,`straight: ${D} m`,w/2,top-10,C.ink,'center');
+  label(c,`${n} straight piece${n>1?'s':''}: ${nf(P,1)} m`,w/2,Math.min(h-12,Y(y(D/2))+28),C.terra,'center');
+}
+watch($('#cCable'),draw6);['#D6','#s6','#n6','#c6'].forEach(s=>$(s).addEventListener('input',draw6));
+
+/* ===== quizzes ===== */
+const Q=[
+ {q:'With 4 rectangles using left heights, why is 1.5124 smaller than the true 1.7183?',o:['eᵗ increases, so every left height sits below the curve','The rectangles are too wide to be counted','The calculator rounds e down'],a:0,why:'Because eᵗ is increasing, each left-height rectangle misses a small piece under the curve. Right heights overshoot for the same reason.'},
+ {q:'The radius 45 cm has a possible error of 0.01 cm. Which expression estimates the volume error?',o:['(4/3)πr³','4πr² · dr','4πr · dr'],a:1,why:'dV = V′(r)·dr = 4πr²·dr = 4π(45)²(0.01) ≈ 254.47 cm³.'},
+ {q:'For y = sin x and y = cos x on [0, π/2], why do we split the integral at x = π/4?',o:['Because π/4 is half of π/2','Because the top curve changes there, so (top − bottom) changes','Because sin x is negative after π/4'],a:1,why:'Before π/4 cos x is on top, after π/4 sin x is on top. Area must use (top − bottom), so we split and get 2√2 − 2 ≈ 0.828.'},
+ {q:'Manual Example 160 spins y = x² − 4x + 5 for 1 ≤ x ≤ 4 about the x-axis. Each slice is…',o:['a disk of area π(x² − 4x + 5)²','a ring of area π(R² − r²)','a cylinder of area 2πrh'],a:0,why:'Nothing is cut out of the middle, so slices are solid disks. V = π∫₁⁴(x² − 4x + 5)² dx = 78π/5.'},
+ {q:'What does the area under a speed–time graph tell you?',o:['The acceleration','The distance travelled','The top speed'],a:1,why:'Speed × time = distance, and the integral adds speed × (tiny time) over the whole trip. In Example 177, ∫₀⁵√(4 + t) dt ≈ 12.7 m.'},
+ {q:'Example 182: y = x^(3/2) from x = 0 to x = 5 has length 335/27 ≈ 12.41. The straight line between its ends is about 12.25. Which is true?',o:['The curve is longer than the straight line','The straight line is longer','They are equal'],a:0,why:'A straight line is the shortest path between two points, so any bending curve is longer. More straight pieces get closer to 12.41.'}];
+document.querySelectorAll('.quiz').forEach(el=>{const q=Q[+el.dataset.q];
+  el.innerHTML=`<h3>Quick check</h3><p></p><div class="opts">${q.o.map((_,i)=>`<button type="button" data-i="${i}"></button>`).join('')}</div><p class="why" hidden></p>`;
+  el.querySelector('p').textContent=q.q;el.querySelectorAll('.opts button').forEach((b,i)=>{b.textContent=q.o[i];b.addEventListener('click',()=>{
+    el.querySelectorAll('.opts button').forEach((x,j)=>x.className=j===q.a?'right':(x===b?'wrong':''));
+    const w=el.querySelector('.why');w.hidden=false;w.textContent=(i===q.a?'Correct. ':'Not quite. ')+q.why})})});
+
+/* recap */
+const R=[['Water tank','Rectangles: Σ f(t)·Δt → ∫ f(t) dt'],['Ball factory','Differential: dV = 4πr² dr'],['Farm plot','Strips: ∫ (top − bottom) dx'],['Potter\'s vase','Disks and washers: π∫ r² dh, π∫ (R² − r²) dh'],['Moto-taxi','Area under speed graph: ∫ v(t) dt'],['Cable','Tiny straight pieces: ∫ √(1 + y′²) dx']];
+$('#recapRows').innerHTML=R.map(()=>'<div class="row"><b></b><span class="math"></span></div>').join('');
+document.querySelectorAll('#recapRows .row').forEach((r,i)=>{r.children[0].textContent=R[i][0];r.children[1].textContent=R[i][1]});
+
+/* ===== predict first, then reveal + challenge goals ===== */
+const PRED={
+ tank:{get:()=>sum1()*1000,fmt:v=>nf(Math.round(v))+' L',tol:0.10},
+ ball:{get:()=>4*Math.PI*(+$('#r2').value)**2*(+$('#d2').value),fmt:v=>nf(v,1)+' cm³',tol:0.10},
+ farm:{get:()=>{const P=plots[+$('#p3').value];return simp(x=>Math.abs(P.f(x)-P.g(x)),P.a,P.b,2000)*100;},fmt:v=>nf(v,0)+' m²',tol:0.10},
+ pot:{get:()=>{const rs=rr(),wt=+$('#w4').value;return Math.PI*simp(x=>Math.max(rad(x,rs)-wt,0)**2,wt,H,600)/1000;},fmt:v=>nf(v,2)+' L',tol:0.10},
+ moto:{get:()=>dist(+$('#t5').value),fmt:v=>v.toFixed(2)+' km',tol:0.10},
+ cable:{get:()=>{const D=+$('#D6').value,s=+$('#s6').value;const y=x=>-4*s*x*(D-x)/(D*D),dy=x=>-4*s*(D-2*x)/(D*D);return simp(x=>Math.sqrt(1+dy(x)**2),0,D,800);},fmt:v=>nf(v,1)+' m',tol:0.10}};
+const GOAL={
+ tank:()=>{const v=sum1()*1000;return v>=1632&&v<=1804;},
+ ball:()=>4*Math.PI*(+$('#r2').value)**2*(+$('#d2').value)<=300,
+ farm:()=>{const P=plots[+$('#p3').value];return simp(x=>Math.abs(P.f(x)-P.g(x)),P.a,P.b,2000)*100<=300000/Math.max(1,+$('#c3').value||150);},
+ pot:()=>{const rs=rr(),wt=+$('#w4').value;const cap=Math.PI*simp(x=>Math.max(rad(x,rs)-wt,0)**2,wt,H,600)/1000;return cap>=4.9&&cap<=5.1;},
+ moto:()=>{const d=dist(+$('#t5').value);return d>=3.9&&d<=4.1;},
+ cable:()=>{const D=+$('#D6').value,s=+$('#s6').value;const y=x=>-4*s*x*(D-x)/(D*D),dy=x=>-4*s*(D-2*x)/(D*D);return simp(x=>Math.sqrt(1+dy(x)**2),0,D,800)<=250;}};
+function setupPredict(key){
+  const box=$(`.predict[data-p="${key}"]`);const input=box.querySelector('input');const btn=box.querySelector('button:not(.skip)');const skip=box.querySelector('.skip');const pr=box.querySelector('.pr');const scene=box.closest('.scene');const spec=PRED[key];
+  function check(){const g=+input.value,a=spec.get();const rel=Math.abs(g-a)/Math.max(Math.abs(a),1);const ok=rel<=spec.tol;box.classList.add('done');scene.classList.add('shown');pr.textContent=ok?`You guessed ${spec.fmt(g)} — the integral gives ${spec.fmt(a)}. Spot on.`:`You guessed ${spec.fmt(g)}, but the integral gives ${spec.fmt(a)} — ${(rel*100).toFixed(0)}% off.`;pr.style.color=ok?C.green:C.terra;updateGoal(key);}
+  btn.addEventListener('click',check);input.addEventListener('keypress',e=>{if(e.key==='Enter')check();});
+  skip.addEventListener('click',()=>{box.classList.add('done');scene.classList.add('shown');pr.textContent='The integral gives '+spec.fmt(spec.get())+'.';pr.style.color=C.mute;updateGoal(key);});
+}
+function updateGoal(key){
+  const goal=$(`.goal[data-g="${key}"]`);if(!goal)return;const scene=goal.closest('.scene');const res=goal.querySelector('.res');if(!scene.classList.contains('shown')){res.textContent='';return;}
+  const met=GOAL[key]();res.textContent=met?'Goal met ✓':'Not yet — keep adjusting.';res.style.color=met?C.green:C.terra;
+}
+['tank','ball','farm','pot','moto','cable'].forEach(setupPredict);
+document.querySelectorAll('#mistakes .card').forEach(card=>{
+  const print=card.querySelector('.print').textContent;const isWrong=print.includes('1.9420')||print.includes('250π/35');const correct=isWrong?'wrong':'right';
+  card.querySelectorAll('.seg button').forEach(b=>{b.addEventListener('click',()=>{
+    card.querySelectorAll('.seg button').forEach(x=>x.className='');const ans=card.querySelector('.ans');
+    if(b.classList.contains(correct)){b.classList.add('right');
+      ans.textContent='Correct — the manual is wrong. '+(print.includes('1.9420')?'For an increasing function the left rectangles sit below the curve, so the left sum underestimates: 1.5124, not 1.9420 (1.9420 is the right sum).':'The integral gives π∫₀²(4x⁴−x⁶)² dx = 256π/35 ≈ 22.98, not 250π/35.');}
+    else{b.classList.add('wrong');card.querySelector('.seg button.'+correct).classList.add('right');ans.textContent='Not quite — the printed figure is a mistake.';}});});
+});
+
+/* keep goal status live as sliders move (once a prediction has been made) */
+const _d1=draw1;draw1=function(){_d1();updateGoal('tank');};
+const _d2=draw2;draw2=function(){_d2();updateGoal('ball');};
+const _d3=draw3;draw3=function(){_d3();updateGoal('farm');};
+const _a4=all4;all4=function(){_a4();updateGoal('pot');};
+const _d5=draw5;draw5=function(){_d5();updateGoal('moto');};
+const _d6=draw6;draw6=function(){_d6();updateGoal('cable');};
+
+/* modes */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('on',j===cur));$('#pcount').textContent=`${cur+1} / ${slides.length}`;scrollTo(0,0);requestAnimationFrame(()=>draws.forEach(f=>f()))}
+function mode(p){document.body.classList.toggle('present',p);$('#mPresent').classList.toggle('on',p);$('#mExplore').classList.toggle('on',!p);if(p)show(cur);else{slides.forEach(s=>s.classList.remove('on'));requestAnimationFrame(()=>draws.forEach(f=>f()))}}
+$('#mPresent').addEventListener('click',()=>{cur=0;mode(true)});$('#mExplore').addEventListener('click',()=>mode(false));
+$('#goPresent').addEventListener('click',()=>{cur=1;mode(true)});
+$('#goExplore').addEventListener('click',()=>$('#idea').scrollIntoView({behavior:reduce?'auto':'smooth'}));
+$('#prev').addEventListener('click',()=>show(cur-1));$('#next').addEventListener('click',()=>show(cur+1));$('#exitP').addEventListener('click',()=>mode(false));
+addEventListener('keydown',e=>{if(!document.body.classList.contains('present'))return;if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){show(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='PageUp'){show(cur-1);e.preventDefault()}if(e.key==='Escape')mode(false)});
+}
+</script>
+</body>
+</html>
